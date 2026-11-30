@@ -1,5 +1,7 @@
 # Entregas por turno com Google Maps
 
+**Navegação** · [Rodar](#rodar) · [Uso](#uso) · [Google Maps](#google-maps) · [Código e estudo](docs/ENGENHARIA_REVERSA.md)
+
 Agrupe destinos por turno e gere links com até quatro entregas em cada trecho.
 
 ## Rodar
@@ -40,3 +42,13 @@ Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Este li
 ## Retorno ao depósito
 
 Informe `"retornar_base": true` no JSON para adicionar um trecho de retorno ao depósito ao final de cada turno, caso a última entrega não seja na base. O trecho contém `retorno_base: true`, `destino`, uma lista vazia de entregas e um link de navegação. No CSV, o retorno tem ordem zero e o local é a base. O total de trechos inclui o retorno. Por padrão, a opção é desativada. Não estima distância, duração nem trânsito em tempo real.
+
+## Código e roteiro de estudo
+
+Como dividir um turno em trechos garantindo que nenhum endereço seja perdido? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
+
+Mantido por [João Junior](https://github.com/juniordev830).
+
+## Privacidade das rotas
+
+Consulte [tratamento de localização](docs/PRIVACIDADE_LOCALIZACAO.md) antes de usar endereços reais ou publicar relatórios.
