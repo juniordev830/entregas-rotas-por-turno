@@ -51,4 +51,6 @@ Mantido por [João Junior](https://github.com/juniordev830).
 
 ## Privacidade das rotas
 
+Para compartilhar só contagens, use `python app.py exemplo.json --resumo`. A saída JSON informa os totais de turnos, entregas, trechos e retornos, sem mostrar os nomes dos turnos, os endereços nem os links. Os retornos também estão incluídos em `total_trechos`. A opção não se combina com `--csv`, que exporta o itinerário detalhado.
+
 Consulte [tratamento de localização](docs/PRIVACIDADE_LOCALIZACAO.md) antes de usar endereços reais ou publicar relatórios.
