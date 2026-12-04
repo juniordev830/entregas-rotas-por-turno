@@ -121,7 +121,9 @@ def rejeitar_constante_json(constante):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
-    parser.add_argument("--csv", action="store_true", help="Exportar o itinerário das entregas por turno em CSV")
+    formato = parser.add_mutually_exclusive_group()
+    formato.add_argument("--csv", action="store_true", help="Exportar o itinerário das entregas por turno em CSV")
+    formato.add_argument("--resumo", action="store_true", help="Exportar apenas as contagens, sem endereços ou links")
     args = parser.parse_args()
 
     try:
@@ -138,6 +140,18 @@ def main():
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
         result = run(data)
+        if args.resumo:
+            total_entregas = total_retornos = 0
+            for trechos in result["turnos"].values():
+                for trecho in trechos:
+                    total_entregas += len(trecho["entregas"])
+                    total_retornos += int(trecho.get("retorno_base", False))
+            result = {
+                "total_turnos": len(result["turnos"]),
+                "total_entregas": total_entregas,
+                "total_trechos": result["total_trechos"],
+                "total_retornos": total_retornos,
+            }
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:

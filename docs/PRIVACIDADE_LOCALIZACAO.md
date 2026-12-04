@@ -6,4 +6,6 @@ Entradas, CSVs, relatórios e links Google Maps podem identificar residência, t
 
 Conserve arquivos de uma operação somente até concluir a finalidade; propõe-se excluir ao fim do turno ou, quando necessária reconciliação, em até 7 dias. A implantação ou operador precisa executar essa expiração também em backups e exports. O programa não controla arquivos externos nem oferece garantia de apagamento físico em SSDs ou cópias. Não há base técnica para adicionar banco, autenticação ou criptografia própria a um CLI que não persiste dados.
 
+Para compartilhar volume e não itinerários, prefira `--resumo`, que retorna apenas contagens. O cálculo ainda lê os endereços e avalia o tamanho dos links em memória; não consulta o Google Maps nem apaga o arquivo de entrada.
+
 Abrir um link de rota transmite os endereços ao Google. O projeto `transito-google-routes-rn` também envia origem/destino à API quando `fonte=google`; a chave deve ficar em variável de ambiente, com restrições e quotas adequadas. Demais cálculos locais não precisam dessa chave. Revise finalidade, compartilhamento e fundamento aplicável antes de usar dados pessoais. Esta política técnica não certifica conformidade legal.
