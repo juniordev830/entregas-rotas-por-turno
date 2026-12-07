@@ -39,6 +39,10 @@ Para manter os relatórios gerenciáveis, o arquivo de entrada aceita até 500 e
 
 Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Este limite vale mesmo quando as entregas seriam divididas em vários links de rota.
 
+## Selecionar um turno
+
+Use `python app.py exemplo.json --turno manhã` para gerar só o roteiro da manhã. A busca ignora maiúsculas/minúsculas, acentos e espaços nas pontas. Um nome inexistente gera erro, sem relatório. O filtro também funciona com `--csv` e `--resumo`: nesse último formato, os totais consideram apenas o turno selecionado e não revelam seu nome. Sem o filtro, o relatório continua abrangendo todos os turnos.
+
 ## Retorno ao depósito
 
 Informe `"retornar_base": true` no JSON para adicionar um trecho de retorno ao depósito ao final de cada turno, caso a última entrega não seja na base. O trecho contém `retorno_base: true`, `destino`, uma lista vazia de entregas e um link de navegação. No CSV, o retorno tem ordem zero e o local é a base. O total de trechos inclui o retorno. Por padrão, a opção é desativada. Não estima distância, duração nem trânsito em tempo real.
