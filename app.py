@@ -51,7 +51,7 @@ def rota(origem, destino, modo="carro", paradas=(), evitar_pedagios=False):
     return _url("dir/", params)
 
 
-def run(data):
+def run(data, *, turno_selecionado=None):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     entregas = data.get("entregas")
@@ -67,6 +67,11 @@ def run(data):
     for item in entregas:
         turno = chave(item["turno"])
         turnos.setdefault(turno, []).append(texto(item["local"]))
+    if turno_selecionado is not None:
+        selecionado = chave(turno_selecionado)
+        if selecionado not in turnos:
+            raise ValueError("Turno não encontrado.")
+        turnos = {selecionado: turnos[selecionado]}
     rotas = {}
     for turno, locais in turnos.items():
         origem = base
@@ -121,6 +126,7 @@ def rejeitar_constante_json(constante):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
+    parser.add_argument("--turno", help="Gerar o relatório só para o turno indicado")
     formato = parser.add_mutually_exclusive_group()
     formato.add_argument("--csv", action="store_true", help="Exportar o itinerário das entregas por turno em CSV")
     formato.add_argument("--resumo", action="store_true", help="Exportar apenas as contagens, sem endereços ou links")
@@ -139,7 +145,7 @@ def main():
         )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
-        result = run(data)
+        result = run(data, turno_selecionado=args.turno)
         if args.resumo:
             total_entregas = total_retornos = 0
             for trechos in result["turnos"].values():
