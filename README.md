@@ -41,7 +41,7 @@ Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Este li
 
 ## Selecionar um turno
 
-Use `python app.py exemplo.json --turno manhã` para gerar só o roteiro da manhã. A busca ignora maiúsculas/minúsculas, acentos e espaços nas pontas. Um nome inexistente gera erro, sem relatório. O filtro também funciona com `--csv` e `--resumo`: nesse último formato, os totais consideram apenas o turno selecionado e não revelam seu nome. Sem o filtro, o relatório continua abrangendo todos os turnos.
+Use `python app.py exemplo.json --turno manhã` para gerar só o roteiro da manhã. A busca ignora maiúsculas/minúsculas, acentos e espaços nas pontas. Um nome inexistente gera erro, sem relatório. O filtro também funciona com `--csv` e `--resumo`: nesse último formato, os totais consideram apenas o turno selecionado e não revelam seu nome. Sem o filtro, o relatório continua abrangendo todos os turnos. Informe `--turno` uma única vez. Rótulos que ficam vazios após remover acentos e espaços são inválidos. Veja os [critérios de seleção](docs/specs/turno-inequivoco.md).
 
 ## Retorno ao depósito
 

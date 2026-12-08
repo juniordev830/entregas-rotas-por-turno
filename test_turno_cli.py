@@ -48,6 +48,29 @@ class TurnoCliTest(unittest.TestCase):
             ("tarde", "Local fictício B"), ("tarde", "Depósito fictício"),
         ])
 
+    def test_turno_repetido_nao_troca_a_selecao_silenciosamente(self):
+        for formato in ((), ("--csv",), ("--resumo",)):
+            with self.subTest(formato=formato):
+                saida = self.executar("--turno", "manhã", "--turno", "tarde", *formato)
+                self.assertEqual(saida.returncode, 2, saida.stderr)
+                self.assertEqual(saida.stdout, "")
+                self.assertIn("Use --turno uma única vez.", saida.stderr)
+        repetido = self.executar("--turno", "manhã", "--turno", "manhã", "--resumo")
+        self.assertEqual(repetido.returncode, 2, repetido.stderr)
+        self.assertEqual(repetido.stdout, "")
+
+    def test_rejeita_rotulo_que_fica_vazio_apos_normalizacao(self):
+        for rotulo in ("\u0301", "\u00a8"):
+            with self.subTest(rotulo=rotulo):
+                dados = {**DADOS, "entregas": [{"turno": rotulo, "local": "Local fictício"}]}
+                for saida in (
+                    self.executar("--resumo", dados=dados),
+                    self.executar("--resumo", "--turno", rotulo),
+                ):
+                    self.assertEqual(saida.returncode, 2, saida.stderr)
+                    self.assertEqual(saida.stdout, "")
+                    self.assertIn("Nome de turno vazio após normalização.", saida.stderr)
+
     def test_turno_inexistente_falha_sem_escrever_relatorio(self):
         saida = self.executar("--turno", "noite")
         self.assertEqual(saida.returncode, 2, saida.stderr)
