@@ -11,7 +11,12 @@ def texto(value):
 
 
 def chave(value):
-    return "".join(c for c in normalize("NFKD", texto(value).casefold()) if not combining(c))
+    normalizado = "".join(
+        c for c in normalize("NFKD", texto(value).casefold()) if not combining(c)
+    ).strip()
+    if not normalizado:
+        raise ValueError("Nome de turno vazio após normalização.")
+    return normalizado
 
 
 from urllib.parse import urlencode
@@ -126,11 +131,14 @@ def rejeitar_constante_json(constante):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
-    parser.add_argument("--turno", help="Gerar o relatório só para o turno indicado")
+    parser.add_argument("--turno", action="append", help="Gerar o relatório só para o turno indicado (uma vez)")
     formato = parser.add_mutually_exclusive_group()
     formato.add_argument("--csv", action="store_true", help="Exportar o itinerário das entregas por turno em CSV")
     formato.add_argument("--resumo", action="store_true", help="Exportar apenas as contagens, sem endereços ou links")
     args = parser.parse_args()
+    if args.turno and len(args.turno) > 1:
+        parser.error("Use --turno uma única vez.")
+    turno_selecionado = args.turno[0] if args.turno else None
 
     try:
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
@@ -145,7 +153,7 @@ def main():
         )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
-        result = run(data, turno_selecionado=args.turno)
+        result = run(data, turno_selecionado=turno_selecionado)
         if args.resumo:
             total_entregas = total_retornos = 0
             for trechos in result["turnos"].values():
