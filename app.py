@@ -11,8 +11,10 @@ def texto(value):
 
 
 def chave(value):
+    # Converter grafias tipográficas antes de comparar maiúsculas e minúsculas.
+    rotulo = normalize("NFKD", texto(value))
     normalizado = "".join(
-        c for c in normalize("NFKD", texto(value).casefold()) if not combining(c)
+        c for c in normalize("NFKD", rotulo.casefold()) if not combining(c)
     ).strip()
     if not normalizado:
         raise ValueError("Nome de turno vazio após normalização.")

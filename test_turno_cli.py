@@ -35,6 +35,26 @@ class TurnoCliTest(unittest.TestCase):
         })
         self.assertNotIn("Local fictício B", saida.stdout)
 
+    def test_grafia_tipografica_maiuscula_nao_divide_o_turno(self):
+        dados = {**DADOS, "entregas": [
+            DADOS["entregas"][0],
+            DADOS["entregas"][1],
+            {"turno": "𝐌𝐀𝐍𝐇𝐀", "local": "Local fictício C"},
+        ]}
+        for selecao in ("manhã", "𝐌𝐀𝐍𝐇𝐀"):
+            with self.subTest(selecao=selecao):
+                resumo = self.executar("--resumo", "--turno", selecao, dados=dados)
+                self.assertEqual(resumo.returncode, 0, resumo.stderr)
+                self.assertEqual(json.loads(resumo.stdout), {
+                    "total_turnos": 1, "total_entregas": 2,
+                    "total_trechos": 2, "total_retornos": 1,
+                })
+        relatorio = json.loads(self.executar(dados=dados).stdout)
+        self.assertEqual(list(relatorio["turnos"]), ["manha", "tarde"])
+        self.assertEqual(relatorio["turnos"]["manha"][0]["entregas"],
+                         ["Local fictício A", "Local fictício C"])
+        self.assertEqual(relatorio["turnos"]["manha"][1]["origem"], "Local fictício C")
+
     def test_combina_com_resumo_ou_csv(self):
         resumo = self.executar("--resumo", "--turno", "tarde")
         self.assertEqual(resumo.returncode, 0, resumo.stderr)
