@@ -58,7 +58,12 @@ def rota(origem, destino, modo="carro", paradas=(), evitar_pedagios=False):
     return _url("dir/", params)
 
 
-def run(data, *, turno_selecionado=None):
+MAX_ENTREGAS_POR_TRECHO = 4
+
+
+def run(data, *, turno_selecionado=None, entregas_por_trecho=MAX_ENTREGAS_POR_TRECHO):
+    if type(entregas_por_trecho) is not int or not 1 <= entregas_por_trecho <= MAX_ENTREGAS_POR_TRECHO:
+        raise ValueError("Informe de 1 a 4 entregas por trecho.")
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     entregas = data.get("entregas")
@@ -85,7 +90,7 @@ def run(data, *, turno_selecionado=None):
         trechos = []
         inicio = 0
         while inicio < len(locais):
-            tamanho = min(4, len(locais) - inicio)
+            tamanho = min(entregas_por_trecho, len(locais) - inicio)
             while True:
                 paradas = locais[inicio:inicio + tamanho]
                 destino = paradas[-1]
@@ -134,6 +139,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     parser.add_argument("--turno", action="append", help="Gerar o relatório só para o turno indicado (uma vez)")
+    parser.add_argument(
+        "--entregas-por-trecho", type=int, choices=range(1, MAX_ENTREGAS_POR_TRECHO + 1),
+        default=MAX_ENTREGAS_POR_TRECHO, metavar="N",
+        help="Limitar as entregas por trecho de 1 a 4 (padrão: 4)",
+    )
     formato = parser.add_mutually_exclusive_group()
     formato.add_argument("--csv", action="store_true", help="Exportar o itinerário das entregas por turno em CSV")
     formato.add_argument("--resumo", action="store_true", help="Exportar apenas as contagens, sem endereços ou links")
@@ -155,7 +165,8 @@ def main():
         )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
-        result = run(data, turno_selecionado=turno_selecionado)
+        result = run(data, turno_selecionado=turno_selecionado,
+                     entregas_por_trecho=args.entregas_por_trecho)
         if args.resumo:
             total_entregas = total_retornos = 0
             for trechos in result["turnos"].values():
