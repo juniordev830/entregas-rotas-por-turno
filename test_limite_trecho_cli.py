@@ -16,10 +16,10 @@ DATA = {
 
 
 class LimiteTrechoCliTest(unittest.TestCase):
-    def cli(self, *flags):
+    def cli(self, *flags, data=DATA):
         return subprocess.run(
             [sys.executable, str(APP), "-", *flags],
-            input=json.dumps(DATA), encoding="utf-8", capture_output=True, timeout=5,
+            input=json.dumps(data), encoding="utf-8", capture_output=True, timeout=5,
         )
 
     def test_limite_preserva_ordem_encadeamento_e_retorno(self):
@@ -58,3 +58,30 @@ class LimiteTrechoCliTest(unittest.TestCase):
                 invalido = self.cli("--entregas-por-trecho", valor)
                 self.assertEqual(invalido.returncode, 2)
                 self.assertEqual(invalido.stdout, "")
+
+    def test_enderecos_com_barra_vertical_encerram_trecho_sem_perder_entregas(self):
+        from urllib.parse import parse_qs, urlsplit
+
+        locations = ["Ponto A", "Edifício fictício | setor B",
+                     "Edifício fictício | setor C", "Ponto D", "Ponto E"]
+        data = dict(DATA, entregas=[{"turno": "Manhã", "local": local} for local in locations])
+        result = self.cli("--entregas-por-trecho", "4", data=data)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = json.loads(result.stdout)["turnos"]["manha"]
+        self.assertEqual([r["entregas"] for r in rows], [
+            locations[:2], locations[2:3], locations[3:], [],
+        ])
+        self.assertEqual([r["origem"] for r in rows],
+                         [data["base"], locations[1], locations[2], locations[-1]])
+        link_parts = [parse_qs(urlsplit(r["google_maps"]).query) for r in rows]
+        self.assertEqual(link_parts[0]["waypoints"], [locations[0]])
+        self.assertEqual(link_parts[0]["destination"], [locations[1]])
+        self.assertEqual(link_parts[1]["origin"], [locations[1]])
+        self.assertEqual(link_parts[1]["destination"], [locations[2]])
+        self.assertEqual(link_parts[-1]["destination"], [data["base"]])
+
+        summary = self.cli("--resumo", data=data)
+        self.assertEqual(summary.returncode, 0, summary.stderr)
+        self.assertEqual(json.loads(summary.stdout), {
+            "total_turnos": 1, "total_entregas": 5, "total_trechos": 4, "total_retornos": 1,
+        })

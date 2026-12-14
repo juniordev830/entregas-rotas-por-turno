@@ -91,6 +91,12 @@ def run(data, *, turno_selecionado=None, entregas_por_trecho=MAX_ENTREGAS_POR_TR
         inicio = 0
         while inicio < len(locais):
             tamanho = min(entregas_por_trecho, len(locais) - inicio)
+            # Maps uses a literal pipe to separate intermediate waypoints.
+            # Such an address can still be the endpoint of this segment.
+            for offset, local in enumerate(locais[inicio:inicio + tamanho]):
+                if "|" in local:
+                    tamanho = offset + 1
+                    break
             while True:
                 paradas = locais[inicio:inicio + tamanho]
                 destino = paradas[-1]
