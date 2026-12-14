@@ -69,4 +69,6 @@ Mantido por [João Junior](https://github.com/juniordev830).
 
 Para compartilhar só contagens, use `python app.py exemplo.json --resumo`. A saída JSON informa os totais de turnos, entregas, trechos e retornos, sem mostrar os nomes dos turnos, os endereços nem os links. Os retornos também estão incluídos em `total_trechos`. A opção não se combina com `--csv`, que exporta o itinerário detalhado.
 
+Para abrir os mesmos totais em uma planilha, use `python app.py exemplo.json --resumo-csv`. O CSV tem um cabeçalho e uma linha de contagens, respeita os filtros e não inclui nomes de turnos, endereços ou links.
+
 Consulte [tratamento de localização](docs/PRIVACIDADE_LOCALIZACAO.md) antes de usar endereços reais ou publicar relatórios.

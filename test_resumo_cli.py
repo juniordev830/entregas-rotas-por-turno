@@ -1,3 +1,5 @@
+import csv
+import io
 import json
 import subprocess
 import sys
@@ -35,3 +37,17 @@ class ResumoCliTest(unittest.TestCase):
         output = self.executar("--resumo", "--csv")
         self.assertEqual(output.returncode, 2)
         self.assertEqual(output.stdout, "")
+
+    def test_resumo_csv_preserva_somente_contagens_do_turno(self):
+        output = self.executar("--resumo-csv", "--turno", "manhã", "--entregas-por-trecho", "2")
+        self.assertEqual(output.returncode, 0, output.stderr)
+        atual = list(csv.DictReader(io.StringIO(output.stdout), delimiter=";"))
+        esperado = self.executar("--resumo", "--turno", "manhã", "--entregas-por-trecho", "2")
+        self.assertEqual(esperado.returncode, 0, esperado.stderr)
+        self.assertEqual(atual, [{k: str(v) for k, v in json.loads(esperado.stdout).items()}])
+        self.assertNotIn("Destin", output.stdout)
+        self.assertNotIn("http", output.stdout)
+        for flag in ("--csv", "--resumo"):
+            invalid = self.executar("--resumo-csv", flag)
+            self.assertEqual(invalid.returncode, 2)
+            self.assertEqual(invalid.stdout, "")
