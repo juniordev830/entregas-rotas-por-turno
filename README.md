@@ -37,6 +37,10 @@ cat exemplo.json | python app.py -
 
 Para manter os relatórios gerenciáveis, o arquivo de entrada aceita até 500 entregas por execução. Os turnos são agrupados ignorando maiúsculas/minúsculas, acentos e grafias tipográficas equivalentes (por exemplo, `Manhã` e `𝐌𝐀𝐍𝐇𝐀`). Cada trecho comporta até quatro entregas ligadas em sequência.
 
+Se um endereço contém `|`, ele encerra o trecho em vez de virar parada
+intermediária, pois o Google Maps usa esse caractere para separar paradas.
+O trecho seguinte começa no mesmo endereço e a ordem das entregas é preservada.
+
 Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Este limite vale mesmo quando as entregas seriam divididas em vários links de rota.
 
 ## Selecionar um turno
