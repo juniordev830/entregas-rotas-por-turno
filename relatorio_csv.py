@@ -25,3 +25,10 @@ def escrever_csv(relatorio, destino):
     escritor.writerow(('turno', 'trecho', 'ordem_no_trecho', 'origem_do_trecho', 'local', 'google_maps'))
     for linha in linhas(relatorio):
         escritor.writerow([celula(valor) for valor in linha])
+
+
+def escrever_resumo_csv(resumo, destino):
+    campos = ("total_turnos", "total_entregas", "total_trechos", "total_retornos")
+    escritor = csv.writer(destino, delimiter=";", quoting=csv.QUOTE_ALL, lineterminator="\n")
+    escritor.writerow(campos)
+    escritor.writerow(resumo[campo] for campo in campos)

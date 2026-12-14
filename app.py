@@ -121,7 +121,7 @@ def run(data, *, turno_selecionado=None, entregas_por_trecho=MAX_ENTREGAS_POR_TR
 import argparse
 from contextlib import nullcontext
 import sys
-from relatorio_csv import escrever_csv
+from relatorio_csv import escrever_csv, escrever_resumo_csv
 import json
 from pathlib import Path
 
@@ -153,6 +153,7 @@ def main():
     formato = parser.add_mutually_exclusive_group()
     formato.add_argument("--csv", action="store_true", help="Exportar o itinerário das entregas por turno em CSV")
     formato.add_argument("--resumo", action="store_true", help="Exportar apenas as contagens, sem endereços ou links")
+    formato.add_argument("--resumo-csv", action="store_true", help="Exportar apenas as contagens em CSV, sem endereços ou links")
     args = parser.parse_args()
     if args.turno and len(args.turno) > 1:
         parser.error("Use --turno uma única vez.")
@@ -173,7 +174,7 @@ def main():
             raise ValueError("A entrada deve ser um objeto JSON.")
         result = run(data, turno_selecionado=turno_selecionado,
                      entregas_por_trecho=args.entregas_por_trecho)
-        if args.resumo:
+        if args.resumo or args.resumo_csv:
             total_entregas = total_retornos = 0
             for trechos in result["turnos"].values():
                 for trecho in trechos:
@@ -193,6 +194,8 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.csv:
         escrever_csv(result, sys.stdout)
+    elif args.resumo_csv:
+        escrever_resumo_csv(result, sys.stdout)
     else:
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 
