@@ -6,12 +6,28 @@ Agrupe destinos por turno e gere links com até quatro entregas em cada trecho.
 
 ## Rodar
 
-Python 3.10 ou mais recente. Cada execução lê um JSON local e imprime outro JSON no terminal.
+Na raiz do repositório, use Python 3.10 ou mais recente. Não é preciso
+instalar pacotes nem configurar chave. Comece pelo resumo, que não
+exibe endereços ou links:
 
 ```bash
-python app.py exemplo.json
-python -m unittest -v
+python app.py exemplo.json --resumo
+python app.py exemplo.json --turno manhã --resumo
+python -m unittest discover -v
 ```
+
+O arquivo de demonstração produz as seguintes contagens:
+
+| Seleção | Turnos | Entregas | Trechos | Retornos à base |
+| --- | ---: | ---: | ---: | ---: |
+| Todos os turnos | 2 | 6 | 3 | 0 |
+| Apenas manhã | 1 | 5 | 2 | 0 |
+
+Para inspecionar o itinerário detalhado, execute `python app.py exemplo.json`.
+O programa só imprime os links, não abre o Google Maps. Para usar os seus
+dados, copie `exemplo.json` para outro arquivo, ajuste `base` e a lista
+`entregas` (cada item tem `turno` e `local`) e passe o caminho da cópia.
+A entrada não é modificada.
 
 ## Uso
 
