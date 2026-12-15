@@ -105,3 +105,21 @@ class TurnoCliTest(unittest.TestCase):
         self.assertEqual(saida.returncode, 2, saida.stderr)
         self.assertEqual(saida.stdout, "")
         self.assertIn("Use texto não vazio.", saida.stderr)
+
+
+    def test_rejeita_unicode_incompleto_antes_de_emitir_relatorio(self):
+        for caractere in ("\ud800", "\udc00"):
+            for campo in ("turno", "local", "base"):
+                dados = {**DADOS, "entregas": [dict(DADOS["entregas"][0])]}
+                alvo = dados if campo == "base" else dados["entregas"][0]
+                alvo[campo] = "Dado fictício " + caractere
+                for formato in ((), ("--csv",), ("--resumo-csv",)):
+                    with self.subTest(campo=campo, formato=formato, caractere=repr(caractere)):
+                        saida = self.executar(*formato, dados=dados)
+                        self.assertEqual(saida.returncode, 2, saida.stderr)
+                        self.assertEqual(saida.stdout, "")
+                        self.assertIn("caractere Unicode incompleto", saida.stderr)
+        dados = {**DADOS, "entregas": [{"turno": "Manhã 📦", "local": "Pátio 📦"}]}
+        saida = self.executar(dados=dados)
+        self.assertEqual(saida.returncode, 0, saida.stderr)
+        self.assertEqual(json.loads(saida.stdout)["turnos"]["manha 📦"][0]["entregas"], ["Pátio 📦"])

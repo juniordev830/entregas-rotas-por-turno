@@ -43,6 +43,10 @@ O trecho seguinte começa no mesmo endereço e a ordem das entregas é preservad
 
 Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Este limite vale mesmo quando as entregas seriam divididas em vários links de rota.
 
+Nomes de turnos, endereços e a base devem usar caracteres Unicode completos.
+O programa rejeita escapes JSON com metade de um caractere antes de gerar
+qualquer relatório. Acentos e emojis válidos continuam aceitos.
+
 ## Selecionar um turno
 
 Use `python app.py exemplo.json --turno manhã` para gerar só o roteiro da manhã. A busca ignora maiúsculas/minúsculas, acentos e espaços nas pontas. Um nome inexistente gera erro, sem relatório. O filtro também funciona com `--csv` e `--resumo`: nesse último formato, os totais consideram apenas o turno selecionado e não revelam seu nome. Sem o filtro, o relatório continua abrangendo todos os turnos. Informe `--turno` uma única vez. Rótulos que ficam vazios após remover acentos e espaços são inválidos. Veja os [critérios de seleção](docs/specs/turno-inequivoco.md).
