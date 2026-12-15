@@ -61,7 +61,8 @@ def rota(origem, destino, modo="carro", paradas=(), evitar_pedagios=False):
 MAX_ENTREGAS_POR_TRECHO = 4
 
 
-def run(data, *, turno_selecionado=None, entregas_por_trecho=MAX_ENTREGAS_POR_TRECHO):
+def run(data, *, turno_selecionado=None, entregas_por_trecho=MAX_ENTREGAS_POR_TRECHO,
+        incluir_retorno=True):
     if type(entregas_por_trecho) is not int or not 1 <= entregas_por_trecho <= MAX_ENTREGAS_POR_TRECHO:
         raise ValueError("Informe de 1 a 4 entregas por trecho.")
     if not isinstance(data, dict):
@@ -111,7 +112,7 @@ def run(data, *, turno_selecionado=None, entregas_por_trecho=MAX_ENTREGAS_POR_TR
             trechos.append({"origem": origem, "entregas": paradas, "google_maps": link})
             inicio += tamanho
             origem = destino
-        if retornar and origem != base:
+        if incluir_retorno and retornar and origem != base:
             trechos.append({"origem": origem, "entregas": [],
                             "google_maps": rota(origem, base), "retorno_base": True, "destino": base})
         rotas[turno] = trechos
@@ -150,6 +151,8 @@ def main():
         default=MAX_ENTREGAS_POR_TRECHO, metavar="N",
         help="Limitar as entregas por trecho de 1 a 4 (padrão: 4)",
     )
+    parser.add_argument("--sem-retorno", action="store_true",
+                        help="Não gerar trechos de retorno, mesmo quando previstos no JSON")
     formato = parser.add_mutually_exclusive_group()
     formato.add_argument("--csv", action="store_true", help="Exportar o itinerário das entregas por turno em CSV")
     formato.add_argument("--resumo", action="store_true", help="Exportar apenas as contagens, sem endereços ou links")
@@ -173,7 +176,8 @@ def main():
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
         result = run(data, turno_selecionado=turno_selecionado,
-                     entregas_por_trecho=args.entregas_por_trecho)
+                     entregas_por_trecho=args.entregas_por_trecho,
+                     incluir_retorno=not args.sem_retorno)
         if args.resumo or args.resumo_csv:
             total_entregas = total_retornos = 0
             for trechos in result["turnos"].values():
