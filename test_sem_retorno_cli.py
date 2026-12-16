@@ -39,3 +39,26 @@ class SemRetornoCli(unittest.TestCase):
         invalid = run("--sem-retorno", catalog={**data, "retornar_base": "sim"})
         self.assertEqual(invalid.returncode, 2)
         self.assertFalse(invalid.stdout)
+
+    def test_simula_retorno_sem_alterar_regra_do_arquivo(self):
+        data = {"base": "Base ficticia", "retornar_base": False,
+                "entregas": [{"turno": "manha", "local": "Local A"}]}
+
+        def run(*opts, catalog=data):
+            return subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("app.py")), "-", "--resumo", *opts],
+                input=json.dumps(catalog), text=True, capture_output=True, encoding="utf-8",
+            )
+
+        original = run()
+        self.assertEqual(original.returncode, 0, original.stderr)
+        simulated = run("--com-retorno")
+        self.assertEqual(simulated.returncode, 0, simulated.stderr)
+        before = json.loads(original.stdout)
+        self.assertEqual(json.loads(simulated.stdout),
+                         {**before, "total_trechos": 2, "total_retornos": 1})
+        self.assertEqual(run().stdout, original.stdout)
+        for rejected in (run("--com-retorno", "--sem-retorno"),
+                         run("--com-retorno", catalog={**data, "retornar_base": "sim"})):
+            self.assertEqual(rejected.returncode, 2)
+            self.assertFalse(rejected.stdout)
