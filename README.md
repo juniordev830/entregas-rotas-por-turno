@@ -33,6 +33,25 @@ A entrada não é modificada.
 
 Os turnos recebem lotes respeitando a ordem de cadastro. A chegada de um lote vira a origem do seguinte dentro do mesmo turno. O roteiro usa a sequência fornecida e pode ser reordenado no arquivo antes da execução.
 
+## Arquitetura e fluxo de dados
+
+```mermaid
+flowchart TD
+    input["Cenário JSON: arquivo ou stdin"] --> parse["CLI: lê e valida a entrada"]
+    parse --> groups["Valida entregas e seleciona turnos"]
+    groups --> plan["Monta trechos na ordem de cadastro"]
+    plan --> links["Monta links e retorno opcional"]
+    links --> output["Relatório detalhado ou só contagens"]
+    output --> json["JSON no terminal"]
+    output --> csv["CSV no terminal"]
+```
+
+A CLI em [app.py](app.py) lê o cenário, valida as entregas, aplica a seleção
+de turno e monta os trechos. Ela gera os links localmente e não consulta
+o Google Maps nem altera a entrada. A saída detalhada contém o itinerário;
+nos modos de resumo, saem só as contagens. O módulo
+[relatorio_csv.py](relatorio_csv.py) escreve as duas versões em CSV.
+
 ## Google Maps
 
 Os links seguem a documentação de [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) e abrem o app ou site sem chave. Confira no Maps a rota oferecida, a cobertura de transporte e as condições do momento. Os valores numéricos no arquivo de exemplo são demonstrações.
