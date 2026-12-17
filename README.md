@@ -37,13 +37,35 @@ Os turnos recebem lotes respeitando a ordem de cadastro. A chegada de um lote vi
 
 ```mermaid
 flowchart TD
-    input["Cenário JSON: arquivo ou stdin"] --> parse["CLI: lê e valida a entrada"]
-    parse --> groups["Valida entregas e seleciona turnos"]
-    groups --> plan["Monta trechos na ordem de cadastro"]
-    plan --> links["Monta links e retorno opcional"]
-    links --> output["Relatório detalhado ou só contagens"]
-    output --> json["JSON no terminal"]
-    output --> csv["CSV no terminal"]
+    subgraph entry["ENTRADA"]
+        input("Cenário JSON<br/>arquivo ou stdin")
+        parse("Leitura e seleção de opções<br/>app.py · main")
+        input -->|"fornece cenário"| parse
+    end
+    subgraph planning["PLANEJAMENTO LOCAL"]
+        plan("Validação, turnos e trechos<br/>app.py · run")
+        links("Links com paradas e retorno<br/>app.py · rota")
+        plan -->|"monta os links"| links
+    end
+    subgraph outputs["SAÍDAS NO TERMINAL"]
+        report("Itinerário ou contagens")
+        json("Relatório JSON<br/>app.py")
+        csv("Relatório CSV<br/>relatorio_csv.py")
+        report -->|"serializa"| json
+        report -->|"formata"| csv
+    end
+    parse -->|"passa entregas e opções"| plan
+    plan -->|"devolve o roteiro"| report
+    classDef blue fill:#f0f4ff,stroke:#5975a2,color:#17243b
+    classDef green fill:#effbf4,stroke:#537b66,color:#17243b
+    classDef peach fill:#fff6eb,stroke:#95664c,color:#17243b
+    class input,parse blue
+    class plan,links green
+    class report,json,csv peach
+    style entry fill:#dce7fa,stroke:#5975a2,color:#17243b,rx:12px,ry:12px
+    style planning fill:#dceee5,stroke:#537b66,color:#17243b,rx:12px,ry:12px
+    style outputs fill:#f5e6d9,stroke:#95664c,color:#17243b,rx:12px,ry:12px
+    linkStyle default stroke:#806b99,stroke-width:1.3px
 ```
 
 A CLI em [app.py](app.py) lê o cenário, valida as entregas, aplica a seleção
