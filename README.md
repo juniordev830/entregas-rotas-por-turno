@@ -33,29 +33,32 @@ A entrada não é modificada.
 
 Os turnos recebem lotes respeitando a ordem de cadastro. A chegada de um lote vira a origem do seguinte dentro do mesmo turno. O roteiro usa a sequência fornecida e pode ser reordenado no arquivo antes da execução.
 
+<!-- mapa-arquitetura: referencia-2026-12-17 -->
 ## Arquitetura e fluxo de dados
 
 ```mermaid
 flowchart TD
-    subgraph entry["ENTRADA"]
-        input("Cenário JSON<br/>arquivo ou stdin")
-        parse("Leitura e seleção de opções<br/>app.py · main")
-        input -->|"fornece cenário"| parse
+    subgraph MAPA["Fluxo do projeto"]
+        subgraph entry["ENTRADA"]
+            input("Cenário JSON<br/>arquivo ou stdin")
+            parse("Leitura e seleção de opções<br/>app.py · main")
+            input -->|"fornece cenário"| parse
+        end
+        subgraph planning["PLANEJAMENTO LOCAL"]
+            plan("Validação, turnos e trechos<br/>app.py · run")
+            links("Links com paradas e retorno<br/>app.py · rota")
+            plan -->|"monta os links"| links
+        end
+        subgraph outputs["SAÍDAS NO TERMINAL"]
+            report("Itinerário ou contagens")
+            json("Relatório JSON<br/>app.py")
+            csv("Relatório CSV<br/>relatorio_csv.py")
+            report -->|"serializa"| json
+            report -->|"formata"| csv
+        end
+        parse -->|"passa entregas e opções"| plan
+        plan -->|"devolve o roteiro"| report
     end
-    subgraph planning["PLANEJAMENTO LOCAL"]
-        plan("Validação, turnos e trechos<br/>app.py · run")
-        links("Links com paradas e retorno<br/>app.py · rota")
-        plan -->|"monta os links"| links
-    end
-    subgraph outputs["SAÍDAS NO TERMINAL"]
-        report("Itinerário ou contagens")
-        json("Relatório JSON<br/>app.py")
-        csv("Relatório CSV<br/>relatorio_csv.py")
-        report -->|"serializa"| json
-        report -->|"formata"| csv
-    end
-    parse -->|"passa entregas e opções"| plan
-    plan -->|"devolve o roteiro"| report
     classDef blue fill:#f0f4ff,stroke:#5975a2,color:#17243b
     classDef green fill:#effbf4,stroke:#537b66,color:#17243b
     classDef peach fill:#fff6eb,stroke:#95664c,color:#17243b
@@ -65,7 +68,7 @@ flowchart TD
     style entry fill:#dce7fa,stroke:#5975a2,color:#17243b,rx:12px,ry:12px
     style planning fill:#dceee5,stroke:#537b66,color:#17243b,rx:12px,ry:12px
     style outputs fill:#f5e6d9,stroke:#95664c,color:#17243b,rx:12px,ry:12px
-    linkStyle default stroke:#806b99,stroke-width:1.3px
+    style MAPA fill:#e4e8fb,stroke:#9b8cba,color:#232642
 ```
 
 A CLI em [app.py](app.py) lê o cenário, valida as entregas, aplica a seleção
