@@ -164,6 +164,8 @@ def main():
     formato.add_argument("--csv", action="store_true", help="Exportar o itinerário das entregas por turno em CSV")
     formato.add_argument("--resumo", action="store_true", help="Exportar apenas as contagens, sem endereços ou links")
     formato.add_argument("--resumo-csv", action="store_true", help="Exportar apenas as contagens em CSV, sem endereços ou links")
+    formato.add_argument("--validar", action="store_true",
+                        help="Verificar a entrada e o roteiro selecionado sem publicar o relatório")
     args = parser.parse_args()
     if args.turno and len(args.turno) > 1:
         parser.error("Use --turno uma única vez.")
@@ -201,6 +203,9 @@ def main():
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
+
+    if args.validar:
+        return
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.csv:

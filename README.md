@@ -85,6 +85,13 @@ Os links seguem a documentação de [Maps URLs](https://developers.google.com/ma
 
 Versão inicial funcional por linha de comando, sem interface web. Usa apenas a biblioteca padrão do Python. Os testes executam os exemplos e verificam as regras do projeto.
 
+## Validar sem emitir relatório
+
+Use `python app.py exemplo.json --validar` para verificar o arquivo e a geração
+do roteiro sem imprimir itinerário, contagens ou links. Também aceita `-` para
+ler da entrada padrão. Em caso de erro, o comando sai com código 2; entradas
+válidas não geram saída. A opção não se combina com as três exportações.
+
 ## Exportação para planilha
 
 Use `python app.py exemplo.json --csv > relatorio.csv` para exportar o itinerário das entregas por turno. O CSV usa ponto e vírgula, conserva a ordem do relatório e inclui o cabeçalho mesmo quando a seleção está vazia. O JSON continua sendo a saída padrão.
