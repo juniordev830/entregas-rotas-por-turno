@@ -41,7 +41,7 @@ flowchart TD
     subgraph MAPA["Fluxo do projeto"]
         subgraph entry["ENTRADA"]
             input("Cenário JSON<br/>arquivo ou stdin")
-            parse("Leitura e seleção de opções<br/>app.py · main")
+            parse("Leitura limitada e seleção de opções<br/>app.py · ler_entrada / main")
             input -->|"fornece cenário"| parse
         end
         subgraph planning["PLANEJAMENTO LOCAL"]
@@ -83,7 +83,7 @@ Os links seguem a documentação de [Maps URLs](https://developers.google.com/ma
 
 ## Estado do projeto
 
-Versão inicial funcional por linha de comando, sem interface web. Usa apenas a biblioteca padrão do Python. Os testes executam os exemplos e verificam as regras do projeto.
+Versão 1.0.0 funcional por linha de comando, sem interface web. Usa apenas a biblioteca padrão do Python. Os testes executam os exemplos e verificam as regras do projeto.
 
 ## Validar sem emitir relatório
 
@@ -152,3 +152,42 @@ Para compartilhar só contagens, use `python app.py exemplo.json --resumo`. A sa
 Para abrir os mesmos totais em uma planilha, use `python app.py exemplo.json --resumo-csv`. O CSV tem um cabeçalho e uma linha de contagens, respeita os filtros e não inclui nomes de turnos, endereços ou links.
 
 Consulte [tratamento de localização](docs/PRIVACIDADE_LOCALIZACAO.md) antes de usar endereços reais ou publicar relatórios.
+
+
+## Distribuição fonte 1.0.0 (Linux)
+
+A versão local usa a biblioteca padrão do Python 3.10+ (CI 3.10, 3.12 e
+3.13), sem incluir o interpretador. A [licença MIT](LICENSE) existente
+acompanha o código e a documentação autorais; o exemplo usa bairros
+públicos em um cenário demonstrativo, não um roteiro real de entregas.
+Não são incluídos mapas, dados de trânsito ou serviços de terceiros.
+
+Em um checkout limpo, execute:
+
+```sh
+python app.py --version
+python tools/pacote.py entregas-rotas-por-turno-1.0.0.zip
+python tools/verificar.py
+```
+
+O verificador compara dois ZIPs por conteúdo e SHA-256, extrai em pasta
+temporária, testa a CLI real, analisa URLs sem abri-las, verifica o SHA-256
+da entrada, repete os testes e mede a mediana de cinco processos com
+10, 100 e 500 entregas fictícias. Não há promessa de latência de produção.
+Não se incluem dados locais nem o histórico Git. Para reverter, extraia
+a versão anterior validada em outro diretório; não há migração de dados.
+
+A CLI gera links em ordem cadastrada, não otimiza nem calcula percursos,
+distâncias ou prazos. A utilização dos links no serviço de mapas e a
+adequação ao trânsito, cobertura e regras de uso daquele serviço precisam
+ser verificadas pelo operador; o teste local não consulta esse serviço.
+Veja [CHANGELOG](CHANGELOG.md) e [privacidade](docs/PRIVACIDADE_LOCALIZACAO.md).
+
+Use entrada regular UTF-8 (BOM aceito) ou stdin. Links simbólicos finais,
+FIFOs, dispositivos e controles C0/C1/DEL, salvo tabulação e quebras de
+linha, são rejeitados. O Linux confirma a identidade do arquivo aberto;
+use diretórios confiáveis e não edite a entrada simultaneamente. Em erro
+de leitura ou chaves JSON repetidas, o diagnóstico não revela caminhos
+ou chaves. Erros retornam código 2 sem relatório parcial. O shell pode
+truncar o original antes de iniciar a CLI se a saída for redirecionada
+para o mesmo caminho; use arquivo de destino novo.

@@ -6,21 +6,23 @@ Agrupamento de entregas por turno e divisão em trechos. Em app.py, run agrupa o
 
 **Tecnologias identificadas** · Python.
 
-**Revisão de referência** · `29e92483c3ea`.
+**Revisão de referência** · distribuição fonte 1.0.0.
 
 ```mermaid
 flowchart TD
-    Input["Arquivo JSON"] --> CLI["app.py · main"]
+    Input["Arquivo JSON regular ou stdin"] --> Read["app.py · ler_entrada"]
+    Read --> CLI["app.py · main / JSON estrito"]
     CLI --> Rules["app.py · run"]
     Rules --> Standard["Resultado da análise"]
     Standard --> CSV["relatorio_csv.py"]
+    Standard --> JSON["JSON detalhado ou contagens"]
 ```
 
 ## Mapa do código
 
 | Caminho | Papel de leitura | Símbolos selecionados |
 | --- | --- | --- |
-| [app.py](../app.py) | Ponto de leitura para entrada ou composição | `texto`, `chave`, `EnderecoExcedeLimite`, `_url`, `rota`, `run`, `objeto_sem_campos_repetidos`, `rejeitar_constante_json`, `main` |
+| [app.py](../app.py) | Ponto de leitura para entrada ou composição | `texto`, `chave`, `EnderecoExcedeLimite`, `_url`, `rota`, `run`, `objeto_sem_campos_repetidos`, `rejeitar_constante_json`, `ler_entrada`, `main` |
 | [relatorio_csv.py](../relatorio_csv.py) | Implementação | `celula`, `linhas`, `escrever_csv` |
 
 ## Roteiro de estudo e desenvolvimento
@@ -37,6 +39,6 @@ Como dividir um turno em trechos garantindo que nenhum endereço seja perdido?
 
 Arquivos para começar a leitura dos cenários de teste: [test_app.py](../test_app.py), [test_regressoes.py](../test_regressoes.py), [test_saida_csv.py](../test_saida_csv.py), [test_stdin.py](../test_stdin.py), [test_waypoints_safety.py](../test_waypoints_safety.py).
 
-Os comandos e versões de runtime usados no CI ficam em [.github/workflows/tests.yml](../.github/workflows/tests.yml).
+Os comandos e versões de runtime usados no CI ficam em `.github/workflows/tests.yml` no repositório GitHub (não distribuído no ZIP).
 
 [Voltar ao README](../README.md).
